@@ -1,45 +1,89 @@
-// toggle icon navbar
-let menuIcon = document.querySelector('#menu-icon');
-let navbar = document.querySelector('.navbar');
+// toggle icon navbar with accessibility improvements
+const menuIcon = document.querySelector('#menu-icon');
+const navbar = document.querySelector('.navbar');
 
-menuIcon.onclick = () => {
-    menuIcon.classList.toggle('bx-x');
-    navbar.classList.toggle('active');
+function toggleMenu(explicitState) {
+    if (!menuIcon || !navbar) return;
+    const isOpen = typeof explicitState === 'boolean' ? explicitState : !navbar.classList.contains('active');
+    navbar.classList.toggle('active', isOpen);
+    menuIcon.classList.toggle('bx-x', isOpen);
+    menuIcon.setAttribute('aria-expanded', String(isOpen));
 }
 
+if (menuIcon) {
+    menuIcon.addEventListener('click', () => toggleMenu());
+    menuIcon.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleMenu();
+        }
+    });
+}
 
+// close navbar when clicking nav links (mobile)
+const navLinks = document.querySelectorAll('header nav a');
+navLinks.forEach(link => {
+    link.addEventListener('click', () => toggleMenu(false));
+});
 
-
-
-//scroll sections
-let sections = document.querySelectorAll('section');
-let navLinks = document.querySelectorAll('header nav a');
-
-window.onscroll = () => {
+// scroll sections active link + sticky header
+const sections = document.querySelectorAll('section');
+window.addEventListener('scroll', () => {
+    const top = window.scrollY;
     sections.forEach(sec => {
-        let top = window.scrollY;
-        let offset = sec.offsetTop - 100;
-        let height = sec.offsetHeight;
-        let id = sec.getAttribute('id');
+        const offset = sec.offsetTop - 100;
+        const height = sec.offsetHeight;
+        const id = sec.getAttribute('id');
 
-        if(top >= offset && top < offset + height) {
-            //active navbar Links
+        if (top >= offset && top < offset + height) {
             navLinks.forEach(links => {
                 links.classList.remove('active');
-                document.querySelector('header nav a[href*=' + id + ']').classList.add('active');
-              
             });
+            const activeLink = document.querySelector('header nav a[href*=' + id + ']');
+            if (activeLink) activeLink.classList.add('active');
         }
     });
 
-    // sticky navbar
-    let header = document.querySelector('header');
+    const header = document.querySelector('header');
+    if (header) header.classList.toggle('sticky', window.scrollY > 100);
 
-    header.classList.toggle('sticky', window.scrollY > 100);
+    // auto close navbar on scroll
+    toggleMenu(false);
+});
 
-    // remove toggle icon and navbar when click navbar links (scroll)
-    menuIcon.classList.remove('bx-x');
-    navbar.classList.remove('active');
-} 
+// back to top smooth scroll
+const backToTop = document.querySelector('.footer-iconTop a');
+if (backToTop) {
+    backToTop.addEventListener('click', (e) => {
+        const home = document.querySelector('#home');
+        if (home) {
+            e.preventDefault();
+            home.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+}
 
+// reveal on scroll (simple)
+const revealSelectors = [
+    '.home-content',
+    '.about .about-img',
+    '.about .about-contents',
+    '.education .education-content',
+    '.skills .skills-content',
+    '.contact form'
+];
+
+const revealElements = document.querySelectorAll(revealSelectors.join(','));
+revealElements.forEach(el => el.classList.add('reveal'));
+
+const io = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('show');
+            observer.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.15 });
+
+revealElements.forEach(el => io.observe(el));
 

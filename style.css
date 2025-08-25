@@ -72,13 +72,16 @@ section {
 .home {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     padding: 0 9%;
+    gap: 4rem;
    
 
 }
 .home-content {
     max-width: 60rem;
     z-index: 99;
+    flex: 1;
 }
 .home-content h1 {
     font-size: 5.6rem;
@@ -202,6 +205,56 @@ section {
 
 .home-sci a:hover::before {
     width: 100%;
+}
+
+/* Hero Image Styles */
+.home-img {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.home-img img {
+    width: 35rem;
+    height: 35rem;
+    border-radius: 50%;
+    border: .2rem solid var(--main-color);
+    object-fit: cover;
+    box-shadow: 0 0 2rem rgba(0, 171, 240, .3);
+    animation: float 6s ease-in-out infinite;
+}
+
+.home-img::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40rem;
+    height: 40rem;
+    border-radius: 50%;
+    border: .2rem solid var(--main-color);
+    animation: spin 20s linear infinite;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-2rem);
+    }
+}
+
+@keyframes spin {
+    0% {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+    100% {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
 }
 
 .about {
@@ -445,7 +498,7 @@ span {
 }
 
 .skills-column:nth-child(1) .skills-content .progress:nth-child(4) .bar span{
-    width: 60%;
+    width: 90%;
 }
 
 .skills-column:nth-child(2) .skills-content .progress:nth-child(1) .bar span{
@@ -593,6 +646,26 @@ span {
     color: var(--main-color);
 }
 
+/* Focus styles for accessibility */
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible {
+    outline: 2px solid var(--main-color);
+    outline-offset: 3px;
+}
+
+/* Reveal animation */
+.reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity .6s ease, transform .6s ease;
+}
+
+.reveal.show {
+    opacity: 1;
+    transform: none;
+}
+
 @media (max-width: 1200px) {
     html {
         font-size: 55%
@@ -608,7 +681,16 @@ span {
         padding: 10rem 4% 2rem;
     }
     .home {
-        padding: 0 4%
+        padding: 0 4%;
+        gap: 2rem;
+    }
+    .home-img img {
+        width: 30rem;
+        height: 30rem;
+    }
+    .home-img::before {
+        width: 35rem;
+        height: 35rem;
     }
     .footer {
         padding: 2rem 4%;
@@ -664,7 +746,7 @@ span {
     display: block;
     font-size: 2rem;
     margin: 3rem 0;
-    transition: translateX(-20rem);
+    transform: translateX(-20rem);
     transition: .25s;
 }
 .navbar.active a {
@@ -683,9 +765,22 @@ span {
     html {
         font-size: 50%;
     }
+    .home {
+        flex-direction: column;
+        text-align: center;
+        gap: 2rem;
+    }
     .home-content {
         display: flex;
         flex-direction: column;
+    }
+    .home-img img {
+        width: 25rem;
+        height: 25rem;
+    }
+    .home-img::before {
+        width: 30rem;
+        height: 30rem;
     }
     .home-sci {
         width: 160%;
@@ -714,3 +809,4 @@ span {
     }
 
 }
+
